@@ -23,31 +23,19 @@ Give the reviewing agent any free-form request:
 /review last two commits
 /review src/integrator.rs, focusing on numerical stability
 /review --fresh changes since origin/main
+/review --resume Are you satisfied?
 ```
 
-A plain `/review` is equivalent to `/review uncommitted changes`.
+The optional `--fresh` or `--resume` must come first.
+The request defaults to “uncommitted changes” unless resuming a review.
 
 ## Choosing the reviewer’s context
 
-The only option is `--fresh`, requesting a review starting with fresh context.
-When given, it must come first.
-
-Without that option,
-the `/tree` selector
-lets you choose the conversation point on which to base the reviewer’s context.
-
-For example,
-the reviewer can retain earlier requirements and discussions,
-or context from implementation work that preceded the change under review.
-
-You can also follow up on an earlier review.
-For example, after implementing a fix, run
-
-```text
-/review Are you satisfied?
-```
-
-selecting the earlier review as context.
+- **No option:** use the `/tree` selector to choose the context to base the review on.
+  Typically, a point before the work under review is chosen.
+- **`--fresh`:** start without any prior conversation.
+- **`--resume`:** continue the last review you left when returning to this conversation.
+  The default request is to take another look after changes made in response to the review.
 
 ## Review methodology
 
