@@ -5,7 +5,7 @@
  *   /review [request]           choose conversation context and start a review
  *   /review --fresh [request]   review without conversation history
  *   /review --resume [request]  continue the previous review
- *   /end-review                 return, optionally summarizing or fixing findings
+ *   /end-review                 return, optionally summarizing or assessing findings
  *
  * The request defaults to "uncommitted changes" unless resuming a review.
  * Additional instructions are loaded from REVIEW_GUIDELINES.md if present.
@@ -44,7 +44,7 @@ List findings in order of importance, then give a brief overall assessment. If t
 const SUMMARY_PROMPT = `Summarize the review for the original conversation.
 State the reviewed scope and overall assessment. Preserve every actionable finding, including its importance, exact file location where applicable, explanation, and suggested change. Distinguish correctness defects from design improvements. Include any relevant constraints or unresolved questions. Be concise; do not invent findings or turn observations into mandatory fixes.`;
 
-const FIX_PROMPT = `Act on the review findings in the latest review summary. Address correctness issues first, then worthwhile design improvements. If a finding is invalid or requires a decision, explain rather than blindly applying it. Stay within the reviewed scope and project conventions. Run relevant checks after making changes, and summarize changes, deferred findings, and verification.`;
+const ASSESS_PROMPT = "Assess the review.";
 
 type ReviewState = { active: boolean; originId?: string; resumeId?: string };
 
@@ -206,7 +206,7 @@ export default function reviewExtension(pi: ExtensionAPI) {
 	});
 
 	pi.registerCommand("end-review", {
-		description: "Return to the original conversation, optionally summarizing or fixing findings",
+		description: "Return to the original conversation, optionally summarizing or assessing findings",
 		handler: async (_args, ctx) => {
 			if (ctx.mode !== "tui") {
 				ctx.ui.notify("/end-review requires interactive mode", "error");
@@ -227,7 +227,7 @@ export default function reviewExtension(pi: ExtensionAPI) {
 			}
 			navigating = true;
 			try {
-				const action = await ctx.ui.select("Finish review:", ["Return only", "Return and summarize", "Return and fix findings"]);
+				const action = await ctx.ui.select("Finish review:", ["Return only", "Return and summarize", "Return and assess findings"]);
 				if (!action) return;
 				// Remember where we actually leave, including any manual rewinding.
 				pi.appendEntry(REVIEW_ANCHOR_TYPE, {});
@@ -247,7 +247,7 @@ export default function reviewExtension(pi: ExtensionAPI) {
 				if (result.cancelled) return;
 				pi.appendEntry(REVIEW_STATE_TYPE, { active: false, resumeId });
 				updateWidget(ctx);
-				if (action === "Return and fix findings") pi.sendUserMessage(FIX_PROMPT, { deliverAs: "followUp" });
+				if (action === "Return and assess findings") pi.sendUserMessage(ASSESS_PROMPT, { deliverAs: "followUp" });
 				ctx.ui.notify("Review complete — returned to original conversation", "info");
 			} catch (error) {
 				ctx.ui.notify(`Could not end review: ${error instanceof Error ? error.message : String(error)}`, "error");

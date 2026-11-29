@@ -61,7 +61,7 @@ Return to the original conversation with:
 /end-review
 ```
 
-You can then return only, return + summarize, or return + queue fixing work.
+You can then return only, return + summarize, or return + summarize + assess the review.
 
 ## Asking the agent to reflect on recent work
 
