@@ -58,8 +58,13 @@ function getReviewState(ctx: ExtensionContext): ReviewState | undefined {
 	return state;
 }
 
+function canReturnFromReview(ctx: ExtensionContext, state: ReviewState | undefined): boolean {
+	// Forking or cloning may omit the original conversation's branch.
+	return !!(state?.active && state.originId && ctx.sessionManager.getEntry(state.originId));
+}
+
 function updateWidget(ctx: ExtensionContext) {
-	const active = getReviewState(ctx)?.active;
+	const active = canReturnFromReview(ctx, getReviewState(ctx));
 	ctx.ui.setWidget("review", active ? ["Review active — return with /end-review"] : undefined);
 }
 
@@ -147,7 +152,7 @@ export default function reviewExtension(pi: ExtensionAPI) {
 				ctx.ui.notify("Wait for the current operation to finish", "warning");
 				return;
 			}
-			if (getReviewState(ctx)?.active) {
+			if (canReturnFromReview(ctx, getReviewState(ctx))) {
 				ctx.ui.notify("Already in a review. Use /end-review first.", "warning");
 				return;
 			}
@@ -214,6 +219,10 @@ export default function reviewExtension(pi: ExtensionAPI) {
 			const state = getReviewState(ctx);
 			if (!state?.active || !state.originId) {
 				ctx.ui.notify("Not in a review branch", "info");
+				return;
+			}
+			if (!canReturnFromReview(ctx, state)) {
+				ctx.ui.notify("Original conversation unavailable in this session.", "info");
 				return;
 			}
 			navigating = true;
