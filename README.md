@@ -62,3 +62,33 @@ Return to the original conversation with:
 ```
 
 You can then return only, return + summarize, or return + queue fixing work.
+
+## Asking the agent to reflect on recent work
+
+After significant work,
+the agent’s context contains its “experience”,
+e.g. the difficulties it encountered and how it addressed them.
+
+The purpose of `/review` is to assess changes without the bias introduced by this experience.
+Yet this experience is also a valuable resource.
+This is why the extension bundles `/reflect`,
+a short prompt that invites the agent to suggest simplifications or improvements
+“now that you have worked on this”.
+
+```text
+/reflect
+```
+
+An optional argument, such as “fixed”, replaces “worked on”.
+This prompt was inspired by [Peter Steinberger’s description of his workflow](https://youtube.com/watch?v=YFjfBk8HI5o&t=5785).
+
+## Conclusion
+
+Implementation benefits from three complementary phases of thinking:
+
+- Pre-work planning
+- Post-work reflection
+- Independent review
+
+Planning works well in Pi out of the box, as ordinary conversation.
+This extension provides simple and flexible support for the other two phases.

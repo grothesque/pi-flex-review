@@ -22,6 +22,9 @@
   "pi": {
     "extensions": [
       "./review.ts"
+    ],
+    "prompts": [
+      "./reflect.md"
     ]
   },
   "peerDependencies": {
